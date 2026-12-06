@@ -1,0 +1,191 @@
+:root {
+  --navy: #0b2545;
+  --gold: #c9a227;
+  --white: #ffffff;
+  --gray-bg: #f7f9fc;
+  --gray-text: #4a5568;
+  --radius: 8px;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "PT Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--white);
+  color: var(--navy);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.header {
+  padding: 16px 20px 8px;
+  text-align: center;
+}
+
+.header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.header p {
+  font-size: 0.95rem;
+  color: var(--gray-text);
+  margin-top: 4px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px;
+  background: var(--gray-bg);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.btn:active { transform: scale(0.98); }
+
+.btn-primary {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.btn-primary:hover { background: #13315c; }
+
+.btn-secondary {
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.btn-secondary:hover { background: #b8921f; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--navy);
+  border: 1px solid var(--navy);
+}
+
+.btn-ghost:hover { background: #eef2f7; }
+
+.total-distance {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--navy);
+  font-size: 0.95rem;
+}
+
+#map {
+  flex: 1;
+  width: 100%;
+  min-height: 400px;
+}
+
+/* Leaflet popup styling */
+.leaflet-popup-content {
+  font-family: inherit;
+  max-width: 320px;
+  line-height: 1.45;
+  font-size: 0.88rem;
+}
+
+.leaflet-popup-content b {
+  color: var(--navy);
+}
+
+.popup-field {
+  margin-bottom: 6px;
+}
+
+.popup-label {
+  font-weight: 600;
+  color: var(--gold);
+}
+
+/* Блок сравнения маршрутов */
+.comparison {
+  background: var(--gray-bg);
+  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 20px;
+}
+
+.comparison h3 {
+  font-size: 0.95rem;
+  color: var(--navy);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.comp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 4px 0;
+  font-size: 0.9rem;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.comp-row:last-of-type { border-bottom: none; }
+
+.comp-row span { color: var(--gray-text); }
+.comp-row b { color: var(--navy); font-variant-numeric: tabular-nums; }
+
+.comp-best b { color: var(--gold); font-size: 1.05rem; }
+
+.comp-savings {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 2px solid var(--gold);
+}
+.comp-savings b { color: var(--gold); }
+
+.comp-closed {
+  justify-content: center;
+  font-size: 0.82rem;
+  color: var(--gray-text);
+  font-style: italic;
+  border-bottom: none;
+  margin-top: 4px;
+}
+
+.comp-note {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: #92400e;
+  background: #fef3c7;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+/* Footer */
+.footer {
+  padding: 10px 20px;
+  background: var(--gray-bg);
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.8rem;
+  color: var(--gray-text);
+  text-align: center;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .header h1 { font-size: 1.25rem; }
+  .controls { flex-direction: column; align-items: stretch; }
+  .total-distance { margin-left: 0; text-align: center; }
+  #map { min-height: 320px; }
+  .comparison { padding: 10px 14px; }
+}
