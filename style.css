@@ -20,10 +20,25 @@ body {
   min-height: 100vh;
 }
 
-.header { padding: 16px 20px 8px; text-align: center; }
-.header h1 { font-size: 1.6rem; font-weight: 700; color: var(--navy); }
-.header p { font-size: 0.95rem; color: var(--gray-text); margin-top: 4px; }
+/* ── Шапка ─────────────────────────────────────── */
+.header {
+  padding: 16px 20px 8px;
+  text-align: center;
+}
 
+.header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.header p {
+  font-size: 0.95rem;
+  color: var(--gray-text);
+  margin-top: 4px;
+}
+
+/* ── Панель кнопок ─────────────────────────────── */
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -43,15 +58,30 @@ body {
   cursor: pointer;
   transition: background 0.2s, transform 0.1s;
 }
+
 .btn:active { transform: scale(0.98); }
 
-.btn-primary { background: var(--navy); color: var(--white); }
+.btn-primary {
+  background: var(--navy);
+  color: var(--white);
+}
+
 .btn-primary:hover { background: #13315c; }
 
-.btn-secondary { background: var(--gold); color: var(--navy); font-weight: 600; }
+.btn-secondary {
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 600;
+}
+
 .btn-secondary:hover { background: #b8921f; }
 
-.btn-ghost { background: transparent; color: var(--navy); border: 1px solid var(--navy); }
+.btn-ghost {
+  background: transparent;
+  color: var(--navy);
+  border: 1px solid var(--navy);
+}
+
 .btn-ghost:hover { background: #eef2f7; }
 
 .total-distance {
@@ -61,19 +91,47 @@ body {
   font-size: 0.95rem;
 }
 
-#map { flex: 1; width: 100%; min-height: 400px; }
+/* ── Карта ─────────────────────────────────────── */
+#map {
+  flex: 1;
+  width: 100%;
+  min-height: 400px;
+}
 
-.leaflet-popup-content { font-family: inherit; max-width: 320px; line-height: 1.45; font-size: 0.88rem; }
-.leaflet-popup-content b { color: var(--navy); }
-.popup-field { margin-bottom: 6px; }
-.popup-label { font-weight: 600; color: var(--gold); }
+/* ── Попапы Leaflet ────────────────────────────── */
+.leaflet-popup-content {
+  font-family: inherit;
+  max-width: 320px;
+  line-height: 1.45;
+  font-size: 0.88rem;
+}
 
+.leaflet-popup-content b {
+  color: var(--navy);
+}
+
+.popup-field {
+  margin-bottom: 6px;
+}
+
+.popup-label {
+  font-weight: 600;
+  color: var(--gold);
+}
+
+/* ── Блок сравнения ────────────────────────────── */
 .comparison {
   background: var(--gray-bg);
   border-bottom: 1px solid #e2e8f0;
   padding: 12px 20px;
 }
-.comparison h3 { font-size: 0.95rem; color: var(--navy); margin-bottom: 8px; font-weight: 700; }
+
+.comparison h3 {
+  font-size: 0.95rem;
+  color: var(--navy);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
 
 .comp-row {
   display: flex;
@@ -83,13 +141,27 @@ body {
   font-size: 0.9rem;
   border-bottom: 1px dashed #e2e8f0;
 }
+
 .comp-row:last-of-type { border-bottom: none; }
+
 .comp-row span { color: var(--gray-text); }
-.comp-row b { color: var(--navy); font-variant-numeric: tabular-nums; }
 
-.comp-best b { color: var(--gold); font-size: 1.05rem; }
+.comp-row b {
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
 
-.comp-savings { margin-top: 6px; padding-top: 8px; border-top: 2px solid var(--gold); }
+.comp-best b {
+  color: var(--gold);
+  font-size: 1.05rem;
+}
+
+.comp-savings {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 2px solid var(--gold);
+}
+
 .comp-savings b { color: var(--gold); }
 
 .comp-closed {
@@ -110,6 +182,7 @@ body {
   border-radius: 6px;
 }
 
+/* ── Подвал ────────────────────────────────────── */
 .footer {
   padding: 10px 20px;
   background: var(--gray-bg);
@@ -119,6 +192,7 @@ body {
   text-align: center;
 }
 
+/* ── Мобильная версия ──────────────────────────── */
 @media (max-width: 600px) {
   .header h1 { font-size: 1.25rem; }
   .controls { flex-direction: column; align-items: stretch; }
