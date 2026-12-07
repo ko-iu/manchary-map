@@ -10,6 +10,11 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
 body {
   font-family: "PT Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--white);
@@ -17,11 +22,11 @@ body {
   line-height: 1.5;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
 }
 
 /* ── Шапка ─────────────────────────────────────── */
 .header {
+  flex: 0 0 auto;
   padding: 16px 20px 8px;
   text-align: center;
 }
@@ -40,6 +45,7 @@ body {
 
 /* ── Панель кнопок ─────────────────────────────── */
 .controls {
+  flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -61,19 +67,10 @@ body {
 
 .btn:active { transform: scale(0.98); }
 
-.btn-primary {
-  background: var(--navy);
-  color: var(--white);
-}
-
+.btn-primary { background: var(--navy); color: var(--white); }
 .btn-primary:hover { background: #13315c; }
 
-.btn-secondary {
-  background: var(--gold);
-  color: var(--navy);
-  font-weight: 600;
-}
-
+.btn-secondary { background: var(--gold); color: var(--navy); font-weight: 600; }
 .btn-secondary:hover { background: #b8921f; }
 
 .btn-ghost {
@@ -81,7 +78,6 @@ body {
   color: var(--navy);
   border: 1px solid var(--navy);
 }
-
 .btn-ghost:hover { background: #eef2f7; }
 
 .total-distance {
@@ -91,20 +87,22 @@ body {
   font-size: 0.95rem;
 }
 
-/* ── Обёртка карты ─────────────────────────────── */
+/* ── Обёртка карты и сама карта ─────────────────── */
 .map-wrapper {
-  flex: 1;
+  flex: 1 1 auto;
   position: relative;
   min-height: 400px;
 }
 
 #map {
-  width: 100%;
-  height: 100%;
-  min-height: 400px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
 }
 
-/* ── Кастомные иконки-пины ─────────────────────── */
+/* ── Иконки пинов ──────────────────────────────── */
 .custom-marker-icon {
   background: transparent;
   border: none;
@@ -117,54 +115,48 @@ body {
   line-height: 1.45;
   font-size: 0.88rem;
 }
+.leaflet-popup-content b { color: var(--navy); }
+.popup-field { margin-bottom: 6px; }
+.popup-label { font-weight: 600; color: var(--gold); }
 
-.leaflet-popup-content b {
-  color: var(--navy);
-}
-
-.popup-field {
-  margin-bottom: 6px;
-}
-
-.popup-label {
-  font-weight: 600;
-  color: var(--gold);
-}
-
-/* ── Блок сравнения (плавающий, справа сверху) ── */
+/* ── Блок сравнения ─────────────────────────────
+   Плавающее окошко в правом нижнем углу карты,
+   ПОВЕРХ легенды (у Leaflet-контролов z-index ~800).
+   ─────────────────────────────────────────────── */
 .comparison {
   position: absolute;
-  top: 12px;
+  bottom: 12px;
   right: 12px;
-  z-index: 1000;
+  z-index: 1100;
   background: rgba(255, 255, 255, 0.97);
   border: 1px solid #e2e8f0;
   border-radius: 10px;
-  padding: 10px 34px 12px 14px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-  max-width: 280px;
+  padding: 10px 36px 12px 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  max-width: 290px;
   font-size: 0.82rem;
+  pointer-events: auto;
 }
 
 .comparison-close {
   position: absolute;
   top: 4px;
   right: 6px;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: none;
   background: transparent;
   color: var(--gray-text);
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   cursor: pointer;
   border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 1;
 }
-
 .comparison-close:hover {
   background: #eef2f7;
   color: var(--navy);
@@ -186,17 +178,13 @@ body {
   font-size: 0.82rem;
   border-bottom: 1px dashed #e2e8f0;
 }
-
 .comp-row:last-of-type { border-bottom: none; }
-
 .comp-row span { color: var(--gray-text); }
-
 .comp-row b {
   color: var(--navy);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
 .comp-best b { color: var(--gold); }
 
 .comp-savings {
@@ -204,7 +192,6 @@ body {
   padding-top: 6px;
   border-top: 2px solid var(--gold);
 }
-
 .comp-savings b { color: var(--gold); }
 
 .comp-closed {
@@ -227,6 +214,7 @@ body {
 
 /* ── Подвал ────────────────────────────────────── */
 .footer {
+  flex: 0 0 auto;
   padding: 10px 20px;
   background: var(--gray-bg);
   border-top: 1px solid #e2e8f0;
@@ -241,9 +229,8 @@ body {
   .controls { flex-direction: column; align-items: stretch; }
   .total-distance { margin-left: 0; text-align: center; }
   .map-wrapper { min-height: 320px; }
-  #map { min-height: 320px; }
   .comparison {
-    top: 8px;
+    bottom: 8px;
     right: 8px;
     max-width: calc(100% - 16px);
     font-size: 0.78rem;
