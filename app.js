@@ -14,7 +14,18 @@
   document.getElementById("note").textContent = ui.note;
   document.getElementById("comparison-title").textContent = ui.comparisonTitle;
 
-  // ── 2. Карта ───────────────────────────────────────
+  // ── 2. Закрытие блока сравнения (привязываем сразу) ─
+  const comparisonEl = document.getElementById("comparison");
+  const closeBtn = document.getElementById("comparison-close");
+  if (closeBtn) {
+    closeBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      comparisonEl.style.display = "none";
+    });
+  }
+
+  // ── 3. Карта ───────────────────────────────────────
   const map = L.map("map").setView([62.0, 128.0], 4);
 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -22,7 +33,7 @@
     maxZoom: 18
   }).addTo(map);
 
-  // ── 3. Слои маркеров ───────────────────────────────
+  // ── 4. Слои маркеров ───────────────────────────────
   const fullMarkersLayer = L.layerGroup().addTo(map);
   const touristMarkersLayer = L.layerGroup();
 
@@ -65,7 +76,7 @@
   addMarkers(fullRoutePoints, fullMarkersLayer, "#0b2545");
   map.fitBounds(L.latLngBounds(fullRoutePoints.map(p => [p.lat, p.lng])).pad(0.15));
 
-  // ── 4. Состояние ───────────────────────────────────
+  // ── 5. Состояние ───────────────────────────────────
   const state = {
     fullMatrix: null,
     fullFallback: false,
@@ -82,7 +93,7 @@
     optimalTourist: null
   };
 
-  // ── 5. Гаверсинус (км) ─────────────────────────────
+  // ── 6. Гаверсинус (км) ─────────────────────────────
   function haversine(a, b) {
     const R = 6371;
     const dLat = (b.lat - a.lat) * Math.PI / 180;
@@ -94,7 +105,7 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   }
 
-  // ── 6. Матрица расстояний через OSRM /table ────────
+  // ── 7. Матрица расстояний через OSRM /table ────────
   async function buildMatrix(points) {
     const n = points.length;
     const coords = points.map(p => `${p.lng},${p.lat}`).join(";");
@@ -134,7 +145,7 @@
     return { matrix: fb, usedFallback: true };
   }
 
-  // ── 7. Длина замкнутого тура ───────────────────────
+  // ── 8. Длина замкнутого тура ───────────────────────
   function tourLength(order, matrix) {
     let total = 0;
     const n = order.length;
@@ -144,7 +155,7 @@
     return total;
   }
 
-  // ── 8. Ближайший сосед ─────────────────────────────
+  // ── 9. Ближайший сосед ─────────────────────────────
   function nearestNeighbor(matrix, start) {
     const n = matrix.length;
     const visited = new Array(n).fill(false);
@@ -167,7 +178,7 @@
     return order;
   }
 
-  // ── 9. 2-opt улучшение ─────────────────────────────
+  // ── 10. 2-opt ──────────────────────────────────────
   function twoOpt(matrix, tour) {
     let best = [...tour];
     let bestLen = tourLength(best, matrix);
@@ -194,7 +205,7 @@
     return best;
   }
 
-  // ── 10. Отрисовка маршрута ─────────────────────────
+  // ── 11. Отрисовка маршрута ─────────────────────────
   function drawRoute(points, order, { color, weight, dashArray, key }) {
     if (layers[key]) map.removeLayer(layers[key]);
     const latlngs = order.map(i => [points[i].lat, points[i].lng]);
@@ -208,9 +219,8 @@
     map.fitBounds(layers[key].getBounds().pad(0.15));
   }
 
-  // ── 11. Блок сравнения ─────────────────────────────
+  // ── 12. Рендер строк сравнения ─────────────────────
   function renderComparison() {
-    const el = document.getElementById("comparison");
     const rows = [];
 
     if (state.chrono) {
@@ -241,10 +251,10 @@
     }
 
     document.getElementById("comparison-rows").innerHTML = rows.join("");
-    el.style.display = rows.length ? "block" : "none";
+    comparisonEl.style.display = rows.length ? "block" : "none";
   }
 
-  // ── 12. Обработчики кнопок ─────────────────────────
+  // ── 13. Обработчики кнопок ─────────────────────────
 
   async function onChronological() {
     const distEl = document.getElementById("total-distance");
@@ -381,12 +391,7 @@
   document.getElementById("btn-tourist").addEventListener("click", onTourist);
   document.getElementById("btn-clear").addEventListener("click", onClear);
 
-  // Закрытие блока сравнения
-  document.getElementById("comparison-close").addEventListener("click", function () {
-    document.getElementById("comparison").style.display = "none";
-  });
-
-  // ── 13. Легенда ────────────────────────────────────
+  // ── 14. Легенда ────────────────────────────────────
   const legend = L.control({ position: "bottomright" });
   legend.onAdd = function () {
     const div = L.DomUtil.create("div");
