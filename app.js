@@ -14,7 +14,7 @@
   document.getElementById("note").textContent = ui.note;
   document.getElementById("comparison-title").textContent = ui.comparisonTitle;
 
-  // ── 2. Карта (без фиксации границ) ─────────────────
+  // ── 2. Карта ───────────────────────────────────────
   const map = L.map("map").setView([62.0, 128.0], 4);
 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -26,7 +26,6 @@
   const fullMarkersLayer = L.layerGroup().addTo(map);
   const touristMarkersLayer = L.layerGroup();
 
-  // SVG-иконка пина нужного цвета
   function makeIcon(color) {
     const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41">
@@ -209,7 +208,7 @@
     map.fitBounds(layers[key].getBounds().pad(0.15));
   }
 
-  // ── 11. Блок сравнения (только хроно + оптимальный) ─
+  // ── 11. Блок сравнения ─────────────────────────────
   function renderComparison() {
     const el = document.getElementById("comparison");
     const rows = [];
@@ -247,12 +246,10 @@
 
   // ── 12. Обработчики кнопок ─────────────────────────
 
-  // Хронологический: 14 точек в порядке таблицы (V1 → V14), замкнутый
   async function onChronological() {
     const distEl = document.getElementById("total-distance");
     distEl.textContent = ui.loadingMatrix;
 
-    // Показываем полный набор маркеров
     if (!map.hasLayer(fullMarkersLayer)) fullMarkersLayer.addTo(map);
     if (map.hasLayer(touristMarkersLayer)) map.removeLayer(touristMarkersLayer);
 
@@ -278,7 +275,6 @@
     renderComparison();
   }
 
-  // Оптимальный: NN + 2-opt по 14 точкам, рисуем только 2-opt
   async function onOptimal() {
     const distEl = document.getElementById("total-distance");
     distEl.textContent = ui.loadingMatrix;
@@ -320,12 +316,10 @@
     renderComparison();
   }
 
-  // Туристический: NN + 2-opt по 9 точкам, рисуем только 2-opt
   async function onTourist() {
     const distEl = document.getElementById("total-distance");
     distEl.textContent = ui.loadingMatrix;
 
-    // Показываем только туристические маркеры (полные прячем)
     if (map.hasLayer(fullMarkersLayer)) map.removeLayer(fullMarkersLayer);
     if (!map.hasLayer(touristMarkersLayer)) touristMarkersLayer.addTo(map);
 
@@ -359,7 +353,6 @@
     renderComparison();
   }
 
-  // Сброс
   function onClear() {
     Object.keys(layers).forEach(k => {
       if (layers[k]) {
@@ -387,6 +380,11 @@
   document.getElementById("btn-optimal").addEventListener("click", onOptimal);
   document.getElementById("btn-tourist").addEventListener("click", onTourist);
   document.getElementById("btn-clear").addEventListener("click", onClear);
+
+  // Закрытие блока сравнения
+  document.getElementById("comparison-close").addEventListener("click", function () {
+    document.getElementById("comparison").style.display = "none";
+  });
 
   // ── 13. Легенда ────────────────────────────────────
   const legend = L.control({ position: "bottomright" });
