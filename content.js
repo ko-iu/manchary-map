@@ -41,7 +41,6 @@ window.CONTENT = {
   },
 
   // ── Полный маршрут: 14 точек в хронологическом порядке ──
-  // Поля: id, order, name, date, lat, lng, modern, events, sources
   fullRoutePoints: [
     {
       id: "V1", order: 1,
