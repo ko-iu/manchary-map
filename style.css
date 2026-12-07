@@ -205,12 +205,59 @@ body {
 /* ── Подвал ────────────────────────────────────── */
 .footer {
   flex: 0 0 auto;
-  padding: 10px 20px;
+  padding: 10px;
   background: var(--gray-bg);
   border-top: 1px solid #e2e8f0;
   font-size: 0.8rem;
   color: var(--gray-text);
   text-align: center;
+}
+
+/* Аккордеон для примечания */
+.note-details {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.note-summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--navy);
+  padding: 6px 12px;
+  display: inline-block;
+  border-radius: var(--radius);
+  user-select: none;
+  outline: none;
+}
+
+.note-summary:hover {
+  background: #eef2f7;
+}
+
+/* Убираем стандартную стрелку браузера и рисуем свою */
+.note-summary::-webkit-details-marker {
+  display: none;
+}
+.note-summary::before {
+  content: "▶ ";
+  font-size: 0.75em;
+  transition: transform 0.2s;
+  display: inline-block;
+  margin-right: 6px;
+}
+.note-details[open] .note-summary::before {
+  content: "▼ ";
+}
+
+/* Текст самого примечания (появляется при клике) */
+#note {
+  margin-top: 10px;
+  padding: 10px 14px;
+  line-height: 1.5;
+  text-align: justify;
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid #e2e8f0;
 }
 
 /* ── Мобильная версия ──────────────────────────── */
