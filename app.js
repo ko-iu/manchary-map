@@ -1,11 +1,8 @@
 // app.js — логика карты, маршрутов и алгоритмов.
 (function () {
   "use strict";
-
   const { ui, fullRoutePoints, touristPoints } = window.CONTENT;
 
-  // ── 0. Безопасная установка текста ─────────────────
-  // Если элемента нет — предупреждение в консоль, но без падения.
   function setText(id, text) {
     const el = document.getElementById(id);
     if (el) {
@@ -15,7 +12,6 @@
     }
   }
 
-  // ── 1. Тексты интерфейса ───────────────────────────
   setText("page-title", ui.pageTitle);
   setText("page-subtitle", ui.pageSubtitle);
   setText("btn-chronological", ui.btnChronological);
@@ -24,7 +20,7 @@
   setText("btn-clear", ui.btnClear);
   setText("note", ui.note);
 
-  // ── 2. Карта ───────────────────────────────────────
+  //Карта 
   const mapEl = document.getElementById("map");
   if (!mapEl) {
     console.error("[app.js] Не найден элемент #map — карта не будет создана.");
@@ -37,7 +33,6 @@
     maxZoom: 18
   }).addTo(map);
 
-  // ── 3. Слои маркеров ───────────────────────────────
   const fullMarkersLayer = L.layerGroup().addTo(map);
   const touristMarkersLayer = L.layerGroup();
 
@@ -80,7 +75,6 @@
   addMarkers(fullRoutePoints, fullMarkersLayer, "#0b2545");
   map.fitBounds(L.latLngBounds(fullRoutePoints.map(p => [p.lat, p.lng])).pad(0.15));
 
-  // ── 4. Состояние ───────────────────────────────────
   const state = {
     fullMatrix: null,
     fullFallback: false,
@@ -110,8 +104,7 @@
   };
   legend.addTo(map);
 
-  // ── 6. Блок сравнения — второй контрол в bottomright.
-  //         Добавлен после легенды → в стеке окажется ВЫШЕ неё.
+  // Блок сравнения 
   const comparisonCtrl = L.control({ position: "bottomright" });
   comparisonCtrl.onAdd = function () {
     const wrap = L.DomUtil.create("div", "comparison");
@@ -132,7 +125,7 @@
   comparisonCtrl.addTo(map);
   const comparisonEl = comparisonCtrl.getContainer();
 
-  // ── 7. Гаверсинус (км) ─────────────────────────────
+  // Гаверсинус (км)
   function haversine(a, b) {
     const R = 6371;
     const dLat = (b.lat - a.lat) * Math.PI / 180;
@@ -144,7 +137,7 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   }
 
-  // ── 8. Матрица расстояний через OSRM /table ────────
+  //Матрица расстояний
   async function buildMatrix(points) {
     const n = points.length;
     const coords = points.map(p => `${p.lng},${p.lat}`).join(";");
@@ -184,7 +177,7 @@
     return { matrix: fb, usedFallback: true };
   }
 
-  // ── 9. Длина замкнутого тура ───────────────────────
+
   function tourLength(order, matrix) {
     let total = 0;
     const n = order.length;
@@ -194,7 +187,7 @@
     return total;
   }
 
-  // ── 10. Ближайший сосед ────────────────────────────
+  // Ближайший сосед 
   function nearestNeighbor(matrix, start) {
     const n = matrix.length;
     const visited = new Array(n).fill(false);
@@ -217,7 +210,7 @@
     return order;
   }
 
-  // ── 11. 2-opt ──────────────────────────────────────
+  // 2-opt
   function twoOpt(matrix, tour) {
     let best = [...tour];
     let bestLen = tourLength(best, matrix);
@@ -244,7 +237,7 @@
     return best;
   }
 
-  // ── 12. Отрисовка маршрута ─────────────────────────
+  //  Отрисовка
   function drawRoute(points, order, { color, weight, dashArray, key }) {
     if (layers[key]) map.removeLayer(layers[key]);
     const latlngs = order.map(i => [points[i].lat, points[i].lng]);
@@ -258,7 +251,6 @@
     map.fitBounds(layers[key].getBounds().pad(0.15));
   }
 
-  // ── 13. Рендер строк сравнения ─────────────────────
   function renderComparison() {
     const rows = [];
 
@@ -294,7 +286,6 @@
     comparisonEl.style.display = rows.length ? "block" : "none";
   }
 
-  // ── 14. Обработчики кнопок ─────────────────────────
 
   async function onChronological() {
     const distEl = document.getElementById("total-distance");
@@ -427,7 +418,6 @@
     );
   }
 
-  // Привязка обработчиков с проверкой
   const btnChrono = document.getElementById("btn-chronological");
   const btnOpt = document.getElementById("btn-optimal");
   const btnTour = document.getElementById("btn-tourist");
