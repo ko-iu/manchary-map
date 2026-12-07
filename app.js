@@ -26,17 +26,30 @@
   const fullMarkersLayer = L.layerGroup().addTo(map);
   const touristMarkersLayer = L.layerGroup();
 
+  // SVG-иконка пина нужного цвета
+  function makeIcon(color) {
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41">
+        <path d="M12.5 0C5.6 0 0 5.6 0 12.5c0 8.5 12.5 28.5 12.5 28.5S25 21 25 12.5C25 5.6 19.4 0 12.5 0z"
+              fill="${color}" stroke="#ffffff" stroke-width="1.5"/>
+        <circle cx="12.5" cy="12.5" r="5" fill="#ffffff"/>
+      </svg>
+    `;
+    return L.divIcon({
+      html: svg,
+      className: "custom-marker-icon",
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34]
+    });
+  }
+
   function addMarkers(points, layer, color) {
     layer.clearLayers();
+    const icon = makeIcon(color);
+
     points.forEach(p => {
-      const marker = L.circleMarker([p.lat, p.lng], {
-        radius: 7,
-        fillColor: color,
-        color: "#ffffff",
-        weight: 2,
-        opacity: 1,
-        fillOpacity: 0.9
-      }).addTo(layer);
+      const marker = L.marker([p.lat, p.lng], { icon }).addTo(layer);
 
       marker.bindPopup(`
         <div class="popup-field"><b>${p.name}</b></div>
@@ -239,6 +252,10 @@
     const distEl = document.getElementById("total-distance");
     distEl.textContent = ui.loadingMatrix;
 
+    // Показываем полный набор маркеров
+    if (!map.hasLayer(fullMarkersLayer)) fullMarkersLayer.addTo(map);
+    if (map.hasLayer(touristMarkersLayer)) map.removeLayer(touristMarkersLayer);
+
     try {
       if (!state.fullMatrix) {
         const { matrix, usedFallback } = await buildMatrix(fullRoutePoints);
@@ -265,6 +282,9 @@
   async function onOptimal() {
     const distEl = document.getElementById("total-distance");
     distEl.textContent = ui.loadingMatrix;
+
+    if (!map.hasLayer(fullMarkersLayer)) fullMarkersLayer.addTo(map);
+    if (map.hasLayer(touristMarkersLayer)) map.removeLayer(touristMarkersLayer);
 
     try {
       if (!state.fullMatrix) {
@@ -305,11 +325,12 @@
     const distEl = document.getElementById("total-distance");
     distEl.textContent = ui.loadingMatrix;
 
+    // Показываем только туристические маркеры (полные прячем)
+    if (map.hasLayer(fullMarkersLayer)) map.removeLayer(fullMarkersLayer);
+    if (!map.hasLayer(touristMarkersLayer)) touristMarkersLayer.addTo(map);
+
     try {
       addMarkers(touristPoints, touristMarkersLayer, "#8b1a1a");
-      if (!map.hasLayer(touristMarkersLayer)) {
-        touristMarkersLayer.addTo(map);
-      }
 
       if (!state.touristMatrix) {
         const { matrix, usedFallback } = await buildMatrix(touristPoints);
@@ -335,7 +356,6 @@
       console.error(e);
       distEl.textContent = ui.routeError;
     }
-    // Блок сравнения относится только к полному маршруту — не трогаем
     renderComparison();
   }
 
@@ -349,6 +369,9 @@
     });
     if (map.hasLayer(touristMarkersLayer)) {
       map.removeLayer(touristMarkersLayer);
+    }
+    if (!map.hasLayer(fullMarkersLayer)) {
+      fullMarkersLayer.addTo(map);
     }
     state.chrono = null;
     state.optimalFull = null;
