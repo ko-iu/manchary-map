@@ -4,17 +4,33 @@
 
   const { ui, fullRoutePoints, touristPoints } = window.CONTENT;
 
+  // ── 0. Безопасная установка текста ─────────────────
+  // Если элемента нет — предупреждение в консоль, но без падения.
+  function setText(id, text) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.textContent = text == null ? "" : text;
+    } else {
+      console.warn("[app.js] Не найден элемент #" + id);
+    }
+  }
+
   // ── 1. Тексты интерфейса ───────────────────────────
-  document.getElementById("page-title").textContent = ui.pageTitle;
-  document.getElementById("page-subtitle").textContent = ui.pageSubtitle;
-  document.getElementById("btn-chronological").textContent = ui.btnChronological;
-  document.getElementById("btn-optimal").textContent = ui.btnOptimal;
-  document.getElementById("btn-tourist").textContent = ui.btnTourist;
-  document.getElementById("btn-clear").textContent = ui.btnClear;
-  document.getElementById("note").textContent = ui.note;
+  setText("page-title", ui.pageTitle);
+  setText("page-subtitle", ui.pageSubtitle);
+  setText("btn-chronological", ui.btnChronological);
+  setText("btn-optimal", ui.btnOptimal);
+  setText("btn-tourist", ui.btnTourist);
+  setText("btn-clear", ui.btnClear);
+  setText("note", ui.note);
 
   // ── 2. Карта ───────────────────────────────────────
-  const map = L.map("map").setView([62.0, 128.0], 4);
+  const mapEl = document.getElementById("map");
+  if (!mapEl) {
+    console.error("[app.js] Не найден элемент #map — карта не будет создана.");
+    return;
+  }
+  const map = L.map(mapEl).setView([62.0, 128.0], 4);
 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors",
@@ -81,7 +97,7 @@
     optimalTourist: null
   };
 
-  // ── 5. ЛЕГЕНДА — первый контрол в bottomright ──────
+  // ── 5. Легенда — первый контрол в bottomright ─────
   const legend = L.control({ position: "bottomright" });
   legend.onAdd = function () {
     const div = L.DomUtil.create("div", "map-legend");
@@ -94,9 +110,8 @@
   };
   legend.addTo(map);
 
-  // ── 6. БЛОК СРАВНЕНИЯ — второй контрол в bottomright.
-  //         Добавлен позже легенды → в Leaflet-стеке
-  //         (column-reverse) оказывается ВИЗУАЛЬНО ВЫШЕ.
+  // ── 6. Блок сравнения — второй контрол в bottomright.
+  //         Добавлен после легенды → в стеке окажется ВЫШЕ неё.
   const comparisonCtrl = L.control({ position: "bottomright" });
   comparisonCtrl.onAdd = function () {
     const wrap = L.DomUtil.create("div", "comparison");
@@ -105,9 +120,7 @@
       <h3>${ui.comparisonTitle}</h3>
       <div class="comparison-rows"></div>
     `;
-    // Клики внутри блока не должны уходить в карту
     L.DomEvent.disableClickPropagation(wrap);
-    // Закрытие
     wrap.querySelector(".comparison-close").addEventListener("click", function (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -276,7 +289,8 @@
       rows.push(`<div class="comp-note">${ui.fallbackNote}</div>`);
     }
 
-    comparisonEl.querySelector(".comparison-rows").innerHTML = rows.join("");
+    const rowsEl = comparisonEl.querySelector(".comparison-rows");
+    if (rowsEl) rowsEl.innerHTML = rows.join("");
     comparisonEl.style.display = rows.length ? "block" : "none";
   }
 
@@ -284,7 +298,7 @@
 
   async function onChronological() {
     const distEl = document.getElementById("total-distance");
-    distEl.textContent = ui.loadingMatrix;
+    if (distEl) distEl.textContent = ui.loadingMatrix;
 
     if (!map.hasLayer(fullMarkersLayer)) fullMarkersLayer.addTo(map);
     if (map.hasLayer(touristMarkersLayer)) map.removeLayer(touristMarkersLayer);
@@ -303,17 +317,17 @@
         weight: 4,
         key: "chronological"
       });
-      distEl.textContent = "";
+      if (distEl) distEl.textContent = "";
     } catch (e) {
       console.error(e);
-      distEl.textContent = ui.routeError;
+      if (distEl) distEl.textContent = ui.routeError;
     }
     renderComparison();
   }
 
   async function onOptimal() {
     const distEl = document.getElementById("total-distance");
-    distEl.textContent = ui.loadingMatrix;
+    if (distEl) distEl.textContent = ui.loadingMatrix;
 
     if (!map.hasLayer(fullMarkersLayer)) fullMarkersLayer.addTo(map);
     if (map.hasLayer(touristMarkersLayer)) map.removeLayer(touristMarkersLayer);
@@ -344,17 +358,17 @@
         weight: 4,
         key: "optimalFull"
       });
-      distEl.textContent = "";
+      if (distEl) distEl.textContent = "";
     } catch (e) {
       console.error(e);
-      distEl.textContent = ui.routeError;
+      if (distEl) distEl.textContent = ui.routeError;
     }
     renderComparison();
   }
 
   async function onTourist() {
     const distEl = document.getElementById("total-distance");
-    distEl.textContent = ui.loadingMatrix;
+    if (distEl) distEl.textContent = ui.loadingMatrix;
 
     if (map.hasLayer(fullMarkersLayer)) map.removeLayer(fullMarkersLayer);
     if (!map.hasLayer(touristMarkersLayer)) touristMarkersLayer.addTo(map);
@@ -380,11 +394,11 @@
         weight: 4,
         key: "optimalTourist"
       });
-      distEl.textContent =
+      if (distEl) distEl.textContent =
         `${ui.labelTouristPrefix} ${state.optimalTourist.length.toFixed(1)} ${ui.kmUnit}`;
     } catch (e) {
       console.error(e);
-      distEl.textContent = ui.routeError;
+      if (distEl) distEl.textContent = ui.routeError;
     }
     renderComparison();
   }
@@ -405,15 +419,22 @@
     state.chrono = null;
     state.optimalFull = null;
     state.optimalTourist = null;
-    document.getElementById("total-distance").textContent = "";
+    const distEl = document.getElementById("total-distance");
+    if (distEl) distEl.textContent = "";
     renderComparison();
     map.fitBounds(
       L.latLngBounds(fullRoutePoints.map(p => [p.lat, p.lng])).pad(0.15)
     );
   }
 
-  document.getElementById("btn-chronological").addEventListener("click", onChronological);
-  document.getElementById("btn-optimal").addEventListener("click", onOptimal);
-  document.getElementById("btn-tourist").addEventListener("click", onTourist);
-  document.getElementById("btn-clear").addEventListener("click", onClear);
+  // Привязка обработчиков с проверкой
+  const btnChrono = document.getElementById("btn-chronological");
+  const btnOpt = document.getElementById("btn-optimal");
+  const btnTour = document.getElementById("btn-tourist");
+  const btnClear = document.getElementById("btn-clear");
+
+  if (btnChrono) btnChrono.addEventListener("click", onChronological);
+  if (btnOpt) btnOpt.addEventListener("click", onOptimal);
+  if (btnTour) btnTour.addEventListener("click", onTourist);
+  if (btnClear) btnClear.addEventListener("click", onClear);
 })();
