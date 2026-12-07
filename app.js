@@ -12,20 +12,8 @@
   document.getElementById("btn-tourist").textContent = ui.btnTourist;
   document.getElementById("btn-clear").textContent = ui.btnClear;
   document.getElementById("note").textContent = ui.note;
-  document.getElementById("comparison-title").textContent = ui.comparisonTitle;
 
-  // ── 2. Закрытие блока сравнения (привязываем сразу) ─
-  const comparisonEl = document.getElementById("comparison");
-  const closeBtn = document.getElementById("comparison-close");
-  if (closeBtn) {
-    closeBtn.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      comparisonEl.style.display = "none";
-    });
-  }
-
-  // ── 3. Карта ───────────────────────────────────────
+  // ── 2. Карта ───────────────────────────────────────
   const map = L.map("map").setView([62.0, 128.0], 4);
 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -33,7 +21,7 @@
     maxZoom: 18
   }).addTo(map);
 
-  // ── 4. Слои маркеров ───────────────────────────────
+  // ── 3. Слои маркеров ───────────────────────────────
   const fullMarkersLayer = L.layerGroup().addTo(map);
   const touristMarkersLayer = L.layerGroup();
 
@@ -76,7 +64,7 @@
   addMarkers(fullRoutePoints, fullMarkersLayer, "#0b2545");
   map.fitBounds(L.latLngBounds(fullRoutePoints.map(p => [p.lat, p.lng])).pad(0.15));
 
-  // ── 5. Состояние ───────────────────────────────────
+  // ── 4. Состояние ───────────────────────────────────
   const state = {
     fullMatrix: null,
     fullFallback: false,
@@ -93,7 +81,45 @@
     optimalTourist: null
   };
 
-  // ── 6. Гаверсинус (км) ─────────────────────────────
+  // ── 5. ЛЕГЕНДА — первый контрол в bottomright ──────
+  const legend = L.control({ position: "bottomright" });
+  legend.onAdd = function () {
+    const div = L.DomUtil.create("div", "map-legend");
+    div.innerHTML = `
+      <div><span class="legend-swatch" style="background:#0b2545"></span>${ui.legendChronological}</div>
+      <div><span class="legend-swatch" style="background:#c9a227"></span>${ui.legendOptimal}</div>
+      <div><span class="legend-swatch" style="background:#8b1a1a"></span>${ui.legendTourist}</div>
+    `;
+    return div;
+  };
+  legend.addTo(map);
+
+  // ── 6. БЛОК СРАВНЕНИЯ — второй контрол в bottomright.
+  //         Добавлен позже легенды → в Leaflet-стеке
+  //         (column-reverse) оказывается ВИЗУАЛЬНО ВЫШЕ.
+  const comparisonCtrl = L.control({ position: "bottomright" });
+  comparisonCtrl.onAdd = function () {
+    const wrap = L.DomUtil.create("div", "comparison");
+    wrap.innerHTML = `
+      <button class="comparison-close" aria-label="Закрыть">×</button>
+      <h3>${ui.comparisonTitle}</h3>
+      <div class="comparison-rows"></div>
+    `;
+    // Клики внутри блока не должны уходить в карту
+    L.DomEvent.disableClickPropagation(wrap);
+    // Закрытие
+    wrap.querySelector(".comparison-close").addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      wrap.style.display = "none";
+    });
+    wrap.style.display = "none";
+    return wrap;
+  };
+  comparisonCtrl.addTo(map);
+  const comparisonEl = comparisonCtrl.getContainer();
+
+  // ── 7. Гаверсинус (км) ─────────────────────────────
   function haversine(a, b) {
     const R = 6371;
     const dLat = (b.lat - a.lat) * Math.PI / 180;
@@ -105,7 +131,7 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   }
 
-  // ── 7. Матрица расстояний через OSRM /table ────────
+  // ── 8. Матрица расстояний через OSRM /table ────────
   async function buildMatrix(points) {
     const n = points.length;
     const coords = points.map(p => `${p.lng},${p.lat}`).join(";");
@@ -145,7 +171,7 @@
     return { matrix: fb, usedFallback: true };
   }
 
-  // ── 8. Длина замкнутого тура ───────────────────────
+  // ── 9. Длина замкнутого тура ───────────────────────
   function tourLength(order, matrix) {
     let total = 0;
     const n = order.length;
@@ -155,7 +181,7 @@
     return total;
   }
 
-  // ── 9. Ближайший сосед ─────────────────────────────
+  // ── 10. Ближайший сосед ────────────────────────────
   function nearestNeighbor(matrix, start) {
     const n = matrix.length;
     const visited = new Array(n).fill(false);
@@ -178,7 +204,7 @@
     return order;
   }
 
-  // ── 10. 2-opt ──────────────────────────────────────
+  // ── 11. 2-opt ──────────────────────────────────────
   function twoOpt(matrix, tour) {
     let best = [...tour];
     let bestLen = tourLength(best, matrix);
@@ -205,7 +231,7 @@
     return best;
   }
 
-  // ── 11. Отрисовка маршрута ─────────────────────────
+  // ── 12. Отрисовка маршрута ─────────────────────────
   function drawRoute(points, order, { color, weight, dashArray, key }) {
     if (layers[key]) map.removeLayer(layers[key]);
     const latlngs = order.map(i => [points[i].lat, points[i].lng]);
@@ -219,7 +245,7 @@
     map.fitBounds(layers[key].getBounds().pad(0.15));
   }
 
-  // ── 12. Рендер строк сравнения ─────────────────────
+  // ── 13. Рендер строк сравнения ─────────────────────
   function renderComparison() {
     const rows = [];
 
@@ -250,11 +276,11 @@
       rows.push(`<div class="comp-note">${ui.fallbackNote}</div>`);
     }
 
-    document.getElementById("comparison-rows").innerHTML = rows.join("");
+    comparisonEl.querySelector(".comparison-rows").innerHTML = rows.join("");
     comparisonEl.style.display = rows.length ? "block" : "none";
   }
 
-  // ── 13. Обработчики кнопок ─────────────────────────
+  // ── 14. Обработчики кнопок ─────────────────────────
 
   async function onChronological() {
     const distEl = document.getElementById("total-distance");
@@ -390,23 +416,4 @@
   document.getElementById("btn-optimal").addEventListener("click", onOptimal);
   document.getElementById("btn-tourist").addEventListener("click", onTourist);
   document.getElementById("btn-clear").addEventListener("click", onClear);
-
-  // ── 14. Легенда ────────────────────────────────────
-  const legend = L.control({ position: "bottomright" });
-  legend.onAdd = function () {
-    const div = L.DomUtil.create("div");
-    div.style.background = "rgba(255,255,255,0.95)";
-    div.style.padding = "10px 14px";
-    div.style.borderRadius = "8px";
-    div.style.fontSize = "0.82rem";
-    div.style.lineHeight = "1.8";
-    div.style.boxShadow = "0 2px 8px rgba(0,0,0,0.1)";
-    div.innerHTML = `
-      <div><span style="display:inline-block;width:24px;height:4px;background:#0b2545;vertical-align:middle;margin-right:8px;border-radius:2px;"></span>${ui.legendChronological}</div>
-      <div><span style="display:inline-block;width:24px;height:4px;background:#c9a227;vertical-align:middle;margin-right:8px;border-radius:2px;"></span>${ui.legendOptimal}</div>
-      <div><span style="display:inline-block;width:24px;height:4px;background:#8b1a1a;vertical-align:middle;margin-right:8px;border-radius:2px;"></span>${ui.legendTourist}</div>
-    `;
-    return div;
-  };
-  legend.addTo(map);
 })();
