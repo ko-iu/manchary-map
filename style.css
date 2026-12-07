@@ -87,7 +87,7 @@ body {
   border: none;
 }
 
-/* ── Попапы Leaflet ────────────────────────────── */
+/* ── Попапы Leaflet ─ */
 .leaflet-popup-content {
   font-family: inherit;
   max-width: 320px;
@@ -98,7 +98,7 @@ body {
 .popup-field { margin-bottom: 6px; }
 .popup-label { font-weight: 600; color: var(--gold); }
 
-/* ── Легенда (нижний контрол в правом нижнем углу) ─ */
+/* ─ Легенда  ─ */
 .map-legend {
   background: rgba(255, 255, 255, 0.95);
   padding: 10px 14px;
@@ -116,12 +116,7 @@ body {
   border-radius: 2px;
 }
 
-/* ── Блок сравнения (верхний контрол, НАД легендой) ─
-   Leaflet ставит его в той же стек, что и легенда,
-   но добавлен позже → оказывается визуально выше.
-   position: relative нужен, чтобы absolute-кнопка ×
-   позиционировалась относительно этого блока.
-   ─────────────────────────────────────────────── */
+/* ── Блок сравнения ─ */
 .comparison {
   position: relative;
   background: rgba(255, 255, 255, 0.97);
