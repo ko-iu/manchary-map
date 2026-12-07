@@ -98,6 +98,12 @@ body {
   min-height: 400px;
 }
 
+/* ── Кастомные иконки-пины ─────────────────────── */
+.custom-marker-icon {
+  background: transparent;
+  border: none;
+}
+
 /* ── Попапы Leaflet ────────────────────────────── */
 .leaflet-popup-content {
   font-family: inherit;
