@@ -32,7 +32,6 @@ window.CONTENT = {
     labelChronological: "Хронологический (14 точек)",
     labelOptimal: "Оптимальный",
     labelSavings: "Экономия оптимального маршрута",
-    labelClosedNote: "Все маршруты замкнуты: старт и финиш — первая точка маршрута.",
     labelTouristPrefix: "Туристический (9 точек):",
 
     fallbackNote: "⚠️ Часть расстояний рассчитана по прямой: API автодорог недоступен.",
