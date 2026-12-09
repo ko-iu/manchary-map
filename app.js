@@ -20,7 +20,7 @@
   setText("btn-clear", ui.btnClear);
   setText("note", ui.note);
 
-  //Карта 
+  //Карта
   const mapEl = document.getElementById("map");
   if (!mapEl) {
     console.error("[app.js] Не найден элемент #map — карта не будет создана.");
@@ -91,7 +91,7 @@
     optimalTourist: null
   };
 
-  // ── 5. Легенда — первый контрол в bottomright ─────
+  // ── Легенда — первый контрол в bottomright ──
   const legend = L.control({ position: "bottomright" });
   legend.onAdd = function () {
     const div = L.DomUtil.create("div", "map-legend");
@@ -104,7 +104,7 @@
   };
   legend.addTo(map);
 
-  // Блок сравнения 
+  // ── Блок сравнения ──
   const comparisonCtrl = L.control({ position: "bottomright" });
   comparisonCtrl.onAdd = function () {
     const wrap = L.DomUtil.create("div", "comparison");
@@ -137,7 +137,7 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   }
 
-  //Матрица расстояний
+  // Матрица расстояний
   async function buildMatrix(points) {
     const n = points.length;
     const coords = points.map(p => `${p.lng},${p.lat}`).join(";");
@@ -177,24 +177,27 @@
     return { matrix: fb, usedFallback: true };
   }
 
-
+  // Длина ОТКРЫТОГО тура (без возврата в начало)
   function tourLength(order, matrix) {
     let total = 0;
-    const n = order.length;
-    for (let i = 0; i < n; i++) {
-      total += matrix[order[i]][order[(i + 1) % n]];
+    for (let i = 0; i < order.length - 1; i++) {
+      total += matrix[order[i]][order[i + 1]];
     }
     return total;
   }
 
-  // Ближайший сосед 
-  function nearestNeighbor(matrix, start) {
+  // Ближайший сосед с фиксированным концом
+  function nearestNeighbor(matrix, start, endIndex) {
     const n = matrix.length;
     const visited = new Array(n).fill(false);
     const order = [start];
     visited[start] = true;
 
-    for (let s = 1; s < n; s++) {
+    const hasEnd = endIndex != null && endIndex !== start;
+    if (hasEnd) visited[endIndex] = true;
+
+    const targetCount = hasEnd ? n - 1 : n;
+    for (let s = 1; s < targetCount; s++) {
       const last = order[order.length - 1];
       let best = -1;
       let bestD = Infinity;
@@ -204,13 +207,16 @@
           best = j;
         }
       }
+      if (best === -1) break;
       visited[best] = true;
       order.push(best);
     }
+
+    if (hasEnd) order.push(endIndex);
     return order;
   }
 
-  // 2-opt
+  // 2-opt для ОТКРЫТОГО тура: начало и конец зафиксированы
   function twoOpt(matrix, tour) {
     let best = [...tour];
     let bestLen = tourLength(best, matrix);
@@ -221,8 +227,9 @@
     while (improved && guard < 300) {
       improved = false;
       guard++;
-      for (let i = 0; i < n - 1; i++) {
-        for (let k = i + 1; k < n; k++) {
+      // i < n - 2 и k < n - 1 — первая и последняя точки не двигаются
+      for (let i = 0; i < n - 2; i++) {
+        for (let k = i + 1; k < n - 1; k++) {
           const cand = best.slice(0, i + 1)
             .concat(best.slice(i + 1, k + 1).reverse(), best.slice(k + 1));
           const len = tourLength(cand, matrix);
@@ -237,11 +244,11 @@
     return best;
   }
 
-  //  Отрисовка
+  // Отрисовка ОТКРЫТОГО маршрута
   function drawRoute(points, order, { color, weight, dashArray, key }) {
     if (layers[key]) map.removeLayer(layers[key]);
     const latlngs = order.map(i => [points[i].lat, points[i].lng]);
-    if (latlngs.length > 1) latlngs.push(latlngs[0]);
+    // БЕЗ замыкания — маршрут открытый
     layers[key] = L.polyline(latlngs, {
       color,
       weight,
@@ -286,7 +293,6 @@
     comparisonEl.style.display = rows.length ? "block" : "none";
   }
 
-
   async function onChronological() {
     const distEl = document.getElementById("total-distance");
     if (distEl) distEl.textContent = ui.loadingMatrix;
@@ -300,7 +306,7 @@
         state.fullMatrix = matrix;
         state.fullFallback = usedFallback;
       }
-      const order = fullRoutePoints.map((_, i) => i);
+      const order = fullRoutePoints.map((_, i) => i); // V1 → V14
       state.chrono = { order, length: tourLength(order, state.fullMatrix) };
 
       drawRoute(fullRoutePoints, order, {
@@ -337,7 +343,8 @@
         };
       }
 
-      const nn = nearestNeighbor(state.fullMatrix, 0);
+      const n = fullRoutePoints.length;
+      const nn = nearestNeighbor(state.fullMatrix, 0, n - 1);
       const opt = twoOpt(state.fullMatrix, nn);
       state.optimalFull = {
         order: opt,
@@ -373,7 +380,8 @@
         state.touristFallback = usedFallback;
       }
 
-      const nn = nearestNeighbor(state.touristMatrix, 0);
+      const n = touristPoints.length;
+      const nn = nearestNeighbor(state.touristMatrix, 0, n - 1);
       const opt = twoOpt(state.touristMatrix, nn);
       state.optimalTourist = {
         order: opt,
